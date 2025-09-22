@@ -29,26 +29,30 @@ spec:
             - name: SERVER_URL
               value: "{{ .Values.serverUrl }}"
             # Inject REDIS_URL from external secret or dependency
-            {{- if .Values.redis.externalSecretName }}
+            {{- if .Values.redis.enabled }}
+              {{- if .Values.redis.externalSecretName }}
             - name: REDIS_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.redis.externalSecretName }}
                   key: {{ .Values.redis.urlKey }}
-            {{- else }}
+              {{- else }}
             - name: REDIS_URL
-              value: "redis://{{ .Release.Name }}-valkey:6379"
+              value: "redis://{{ .Release.Name }}-valkey-master:6379"
+              {{- end }}
             {{- end }}
             # Inject DATABASE_URL from external secret or dependency
-            {{- if .Values.postgres.externalSecretName }}
+            {{- if .Values.postgres.enabled }}
+              {{- if .Values.postgres.externalSecretName }}
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.postgres.externalSecretName }}
                   key: {{ .Values.postgres.urlKey }}
-            {{- else }}
+              {{- else }}
             - name: DATABASE_URL
               value: "postgresql://{{ .Values.postgresql.auth.username }}:{{ .Values.postgresql.auth.password }}@{{ .Release.Name }}-postgresql:5432/{{ .Values.postgresql.auth.database }}"
+              {{- end }}
             {{- end }}
             {{- if eq .Values.storage.type "s3" }}
             - name: STORAGE_TYPE
